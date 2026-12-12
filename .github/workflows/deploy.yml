@@ -1,0 +1,26 @@
+name: Deploy to Trigger.dev (prod)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Deploy
+        env:
+          # GitHub → репозиторий → Settings → Secrets and variables → Actions:
+          # TRIGGER_ACCESS_TOKEN — Personal Access Token из cloud.trigger.dev → Account → Tokens
+          TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
+        run: npx trigger.dev@4.9.7 deploy
