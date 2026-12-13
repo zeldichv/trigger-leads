@@ -170,3 +170,14 @@ export function judgeWebsite(website: string | null): SiteVerdict {
   const weak = WEAK_SITE_HOSTS.find((h) => host === h || host.endsWith("." + h));
   return weak ? { kind: "weak", host: weak } : { kind: "real" };
 }
+
+/**
+ * Та же проверка для лидов без карточки Google Maps (профили соцсетей):
+ * название не должно быть магазином или «не по теме», а в названии
+ * или описании должны быть признаки сегмента.
+ */
+export function isRelevantText(name: string, context: string, segment: "Ремонт" | "Дизайн"): boolean {
+  if (OFF_TOPIC_NAME.test(name) || SHOP_NAME.test(name)) return false;
+  const re = segment === "Ремонт" ? RENOVATION_NAME : DESIGN_NAME;
+  return re.test(`${name} ${context}`);
+}
